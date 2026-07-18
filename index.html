@@ -1,0 +1,633 @@
+<style>
+  :root {
+    --paper: #EFEAE0;
+    --paper-raised: #F7F3E9;
+    --ink: #202A25;
+    --ink-soft: #4B5750;
+    --olive: #5C7A44;
+    --olive-deep: #3F5730;
+    --gold: #B8912B;
+    --rule: #D9D2C0;
+    --stamp-red: #A8402E;
+    --teal: #2B6E75;
+    --navy: #3A5A78;
+    --plum: #6B4670;
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'IBM Plex Sans', -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', monospace;
+  }
+
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+  * { box-sizing: border-box; }
+
+  #dossier-root {
+    font-family: var(--font-body);
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    max-width: 900px;
+    margin: 0 auto;
+    border-left: 1px solid var(--rule);
+    border-right: 1px solid var(--rule);
+  }
+
+  /* ---------- HEADER ---------- */
+  .dossier-header {
+    padding: 28px 32px 22px;
+    border-bottom: 2px solid var(--ink);
+    position: relative;
+    background: var(--paper-raised);
+  }
+
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--olive-deep);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .eyebrow::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--olive);
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dossier-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 30px;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px 0;
+    font-optical-sizing: auto;
+  }
+
+  .dossier-sub {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    max-width: 560px;
+    line-height: 1.5;
+  }
+
+  /* ---------- VERSION LEDGER ---------- */
+  .ledger {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+  }
+  .ledger-item {
+    flex: 1;
+    min-width: 190px;
+    padding: 10px 14px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    border-right: 1px solid var(--rule);
+  }
+  .ledger-item:last-child { border-right: none; }
+  .ledger-item b { color: var(--ink); font-weight: 600; }
+  .dot-latest { color: var(--olive-deep); }
+  .dot-baseline { color: var(--gold); }
+  .dot-evidence { color: var(--stamp-red); }
+  .dot-f2f { color: var(--teal); }
+  .dot-pwc { color: var(--navy); }
+  .dot-narrative { color: var(--plum); }
+
+  /* ---------- FAQ CHIPS ---------- */
+  .chip-rail {
+    padding: 18px 32px 6px;
+  }
+  .chip-rail-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--ink-soft);
+    margin-bottom: 10px;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    font-family: var(--font-body);
+    font-size: 12.5px;
+    padding: 7px 13px;
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .chip:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .chip:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+
+  /* ---------- CHAT ---------- */
+  .chat-scroll {
+    flex: 1;
+    padding: 20px 32px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 280px;
+  }
+
+  .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+  .msg-row.user { align-self: flex-end; align-items: flex-end; }
+  .msg-row.agent { align-self: flex-start; align-items: flex-start; }
+
+  .msg-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 5px;
+    padding: 0 2px;
+  }
+
+  .msg-bubble {
+    padding: 12px 15px;
+    font-size: 14.5px;
+    line-height: 1.55;
+    border-radius: 3px;
+  }
+  .msg-row.user .msg-bubble {
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 3px 3px 2px 3px;
+  }
+  .msg-row.agent .msg-bubble {
+    background: var(--paper-raised);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--olive);
+    border-radius: 2px 3px 3px 3px;
+    white-space: pre-wrap;
+  }
+
+  .bubble-lead {
+    margin: 0 0 6px 0;
+    font-weight: 500;
+  }
+  .bubble-lead:last-child { margin-bottom: 0; }
+  .bubble-list {
+    margin: 4px 0 0 0;
+    padding-left: 18px;
+    list-style: none;
+  }
+  .bubble-list li {
+    position: relative;
+    margin-bottom: 5px;
+    padding-left: 4px;
+    line-height: 1.45;
+  }
+  .bubble-list li:last-child { margin-bottom: 0; }
+  .bubble-list li::before {
+    content: '\2013';
+    position: absolute;
+    left: -14px;
+    color: var(--olive-deep);
+    font-weight: 600;
+  }
+
+  .source-badges {
+    display: flex;
+    gap: 6px;
+    margin-top: 7px;
+    padding: 0 2px;
+  }
+  .badge {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 0.05em;
+    padding: 2px 7px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .badge.latest { color: var(--olive-deep); border-color: var(--olive); background: rgba(92,122,68,0.08); }
+  .badge.baseline { color: var(--gold); border-color: var(--gold); background: rgba(184,145,43,0.08); }
+  .badge.evidence { color: var(--stamp-red); border-color: var(--stamp-red); background: rgba(168,64,46,0.08); }
+  .badge.f2f { color: var(--teal); border-color: var(--teal); background: rgba(43,110,117,0.08); }
+  .badge.pwc { color: var(--navy); border-color: var(--navy); background: rgba(58,90,120,0.08); }
+  .badge.narrative { color: var(--plum); border-color: var(--plum); background: rgba(107,70,112,0.08); }
+
+  .typing-dots {
+    display: flex;
+    gap: 4px;
+    padding: 4px 2px;
+  }
+  .typing-dots span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--olive);
+    animation: bob 1.1s infinite ease-in-out;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bob {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* ---------- INPUT ---------- */
+  .input-bar {
+    display: flex;
+    gap: 10px;
+    padding: 16px 32px 26px;
+    border-top: 1px solid var(--rule);
+    background: var(--paper-raised);
+  }
+  .input-bar input {
+    flex: 1;
+    font-family: var(--font-body);
+    font-size: 14px;
+    padding: 11px 13px;
+    border: 1px solid var(--ink);
+    border-radius: 3px;
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+  }
+  .input-bar input:focus {
+    border-color: var(--olive-deep);
+    box-shadow: 0 0 0 2px rgba(92,122,68,0.15);
+  }
+  .input-bar button {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0 20px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .input-bar button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .input-bar button:not(:disabled):hover {
+    background: var(--olive-deep);
+  }
+
+  .footnote {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-soft);
+    padding: 0 32px 18px;
+    opacity: 0.7;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .typing-dots span { animation: none; }
+  }
+</style>
+
+<div id="dossier-root">
+  <div class="dossier-header">
+    <div class="eyebrow">Candidate Dossier · Live Q&A</div>
+    <h1 class="dossier-title">Yashant Sharma</h1>
+    <div class="dossier-sub">Ask anything about my background and I'll answer directly — grounded in my actual resume history, latest role first.</div>
+  </div>
+
+  <div class="ledger">
+    <div class="ledger-item"><span class="dot-latest">●</span> <b>Primary source</b> — Resume, 2026 (current)</div>
+    <div class="ledger-item"><span class="dot-pwc">●</span> <b>Role detail</b> — PwC project evidence</div>
+    <div class="ledger-item"><span class="dot-baseline">●</span> <b>Cross-reference</b> — Resume, Dec 2024 (baseline)</div>
+    <div class="ledger-item"><span class="dot-evidence">●</span> <b>Project evidence</b> — Wisdom Tree work artifacts</div>
+    <div class="ledger-item"><span class="dot-f2f">●</span> <b>Founder evidence</b> — Farm to Folks journey</div>
+    <div class="ledger-item"><span class="dot-narrative">●</span> <b>Positioning</b> — Career narrative</div>
+  </div>
+
+  <div class="chip-rail">
+    <div class="chip-rail-label">Recruiters often ask</div>
+    <div class="chips" id="chip-rail">
+      <button class="chip" data-q="What is Yashant doing right now, and in what role?">Current role?</button>
+      <button class="chip" data-q="Tell me about the SRCC Centenary project and Yashant's role in it.">SRCC Centenary project</button>
+      <button class="chip" data-q="What has Yashant actually delivered at PwC — walk me through the SRCC, Tourism University, and IIIT-PPP work.">PwC, in detail</button>
+      <button class="chip" data-q="Why has Yashant moved across such different fields — education, consulting, agritech? What's the throughline?">Why so many fields?</button>
+      <button class="chip" data-q="What's Yashant's leadership philosophy and core transferable strengths?">Leadership philosophy</button>
+      <button class="chip" data-q="What did Yashant build with Farm To Folks, and what did it prove about him as a founder?">Founder experience</button>
+      <button class="chip" data-q="Why did Yashant move from psychology and neuroscience into management consulting?">Why consulting, from psychology?</button>
+      <button class="chip" data-q="What are Yashant's strongest, most transferable skills for a consulting or strategy role?">Strongest skills</button>
+      <button class="chip" data-q="Has anything about his experience changed or grown between his 2024 resume and his current one?">Growth since 2024</button>
+      <button class="chip" data-q="What did Yashant actually deliver during his time at Wisdom Tree on the Career Accelerator Program?">Wisdom Tree, in detail</button>
+      <button class="chip" data-q="Tell me about Yashant's Farm to Folks founder journey — the vision, traction, and validation.">Farm to Folks, in detail</button>
+    </div>
+  </div>
+
+  <div class="chat-scroll" id="chat-scroll"></div>
+
+  <div class="input-bar">
+    <input id="chat-input" type="text" placeholder="Ask about experience, skills, projects, gaps..." autocomplete="off" />
+    <button id="send-btn">Ask</button>
+  </div>
+  <div class="footnote">Answers are generated from Yashant's resumes and may be incomplete — verify specifics directly with him.</div>
+</div>
+
+<script>
+(function() {
+  const LATEST_RESUME = "                                                                 YASHANT SHARMA\n                                            New Delhi, India \u2022 +91 7351965777 \u2022 yashant.sharma@alumni.ashoka.edu.in\nEXPERIENCE\nPricewaterhouseCoopers (PwC), New Delhi\nSenior Consultant \u2013 Management Consulting                                                                                                    Feb 2025 \u2013 Present\n\nSRCC Centenary, Alumni Engagement Initiative.\n   \u25cf\u200b   Anchored a cross-functional PMU at Shri Ram College of Commerce (SRCC), University of Delhi \u2014 a centenary brand-building initiative directly lauded by\n        Prime Minister Narendra Modi, who met the SRCC Governing Body and released a commemorative postal stamp marking the institution\u2019s 100th year.\n   \u25cf\u200b   Drove UHNI and HNI alumni engagement across a 250+ pipeline; oversaw a pilot alumni\u2013student mentorship programme spanning 150+ students across\n        48 consecutive cohorts, and ran outreach campaigns to identify and onboard scholars for knowledge-sharing guest lectures.\n   \u25cf\u200b   Managed a 23,000+ contact alumni and institutional stakeholder database; spearheaded 5 editions of the quarterly newsletter and led design of\n        fundraising collaterals and institutional communications.\n   \u25cf\u200b   Strategically planned and executed the timeline launch of SRCC\u2019s official merchandise store; designed collaterals for fundraising, events, and brand\n        communications as part of the centenary repositioning.\n\nTourism University Proposal. Delivered a business proposal to establish South Asia\u2019s first dedicated tourism university in India, benchmarking leading global\nhospitality and tourism institutions, and prepared for presentation to India\u2019s Union Minister of Tourism.\n\nIIIT-PPP Model Study.\n     \u25cf\u200b  Developed a proposal for the PPP model at 20 leading IIITs under the Government of India, conducting internal and external benchmarking of\n         comparable models to study the industry pulse of corporates engaged in public-private partnerships.\n     \u25cf\u200b  Performed advanced analysis to inform decision-making and build evidence-based policy narratives; developed client-facing materials, including project\n         charters, engagement strategies, and proposal decks.\n\nWisdom Tree Consulting, Gurugram\nSenior Consultant \u2013 Product (Freelance)                                                                                                    Mar 2024 \u2013 Oct 2024\n\n     \u25cf\u200b   Led the Career Accelerator Program, increasing client engagement by 25% through strategic product iteration informed by live industry pulse data;\n          expanded features across international clients.\n     \u25cf\u200b   Built a corporate-academia exchange platform across India, the USA, and Canada; launched USA Bootcamps, securing global internship placements and\n          partnerships.\n     \u25cf\u200b   Created GTM decks and fundraising strategies; onboarded a Canadian agritech conglomerate for U.S. expansion, demonstrating cross-border sectoral\n          research capability.\n\nFarm To Folks \u2013 Precision Agriculture Social Enterprise, Uttarakhand\nFounder \u2013 Full Time                                                                                                                        Aug 2021 \u2013 Feb 2025\n\n     \u25cf\u200b   Founded a D2C precision agriculture startup; validated business model through 3 MVP pilots and secured institutional credit; selected for\n          RKVY-RAFTAAR Agri-Business Incubator (mentors from IIM\u2019s A, B, C), Ministry of Agriculture & Farmers\u2019 Welfare, GoI.\n     \u25cf\u200b   Won \u201cBest Pitch\u201d at OP Jindal Innovators LaunchPad 2024 (Taj Mahal Palace, New Delhi); reached Tata Social Enterprise Challenge, IIM Calcutta (Top\n          90 of 16,000+ startups); selected as Entrepreneur-in-Residence, Centre for Entrepreneurship, Ashoka University (2023\u201324).\n     \u25cf\u200b   Presented venture and field research findings to the Chief Minister and senior bureaucrats of Uttarakhand in a government innovation showcase;\n          delivered a guest lecture at OP Jindal Global Business School on Social Entrepreneurship.\n     \u25cf\u200b   Trained 8 tribal women in agricultural operations, improving productivity by 35%; recognised by IIM Kashipur, OP Jindal, and Ashoka University for\n          community impact.\n\nJamboree Education Pvt. Ltd., New Delhi\nProgram Manager \u2013 MBA/MS University Admissions                                                                                             Aug 2020 \u2013 Feb 2023\n\n     \u25cf\u200b   Managed 120+ clients per session targeting Oxford, Cambridge, Columbia, LBS, and HEC; improved admission success rates by 10% through structured\n          benchmarking; maintained zero missed deadlines with a 4.6/5 client satisfaction rating.\n     \u25cf\u200b   Managed admissions process end-to-end for 330+ clients during my tenure and guided them through their higher education journey for MBA, MIM,\n          MEM, Masters\n\n\nEDUCATION\nAshoka University, Sonipat\nBA (Honours) Liberal Arts \u2013 Psychology (Neuroscience); Minor: Environmental Studies                                                       Aug 2017 \u2013 May 2020\n\n     \u25cf\u200b   EVS Fellowship Recipient (2019); presented original research on ecological impacts of airports in eco-sensitive zones.\n     \u25cf\u200b   Electives: Economics, International Relations, Philosophy, Entrepreneurship, Statistical Methods, Agroecology, Neuroscience.\n\nUniversity of Oxford \u2013 Smith School of Enterprise and the Environment, UK\n                                                                                                                                                 Jun \u2013 Jul 2019\n     \u25cf\u200b   SSEE Executive Program \u2013 Environment, Economy, Public Policy & Enterprise | Grade: 85%\n\nUniversity of Chicago Harris School of Public Policy, in partnership with ISPP\n                                                                                                                                                Nov \u2013 Dec 2024\n     \u25cf\u200b   Anubhav Lecture Series \u2013 Social Impact & Public Policy | Awarded title \u201cThe Philosopher\u201d for class contributions\n\n\nLEADERSHIP & AWARDS\n     \u25cf\u200b   Ashoka University: Chapter Head, Ashoka Alumni Association \u2013 Uttarakhand; Student Lead, Ashoka Farm Fresh, recipient: \u201cMost Promising New Club\u201d\n          & \u201cAward for Enriching Campus Culture\u201d (2019).\n     \u25cf\u200b   Volunteering outside of work: Aswarpur Alternative School, Teach for India \u00d7 Super School India, Breakthrough India, Thrive Foundation, Yellow\n          Umbrella Foundation \u2014 gender equity, emotional literacy, and sex education in government schools.\nSKILLS & LANGUAGES\nLanguages: English, Hindi, Punjabi (fluent/proficient) \u2022 Technical: MS Office 365, Power BI, Canva, Artificial Intelligence\nExpertise: Stakeholder Research \u2022 PMU & Programme Management \u2022 Policy & Strategic Communications \u2022 Industry-Academia Engagement \u2022 Agritech & Social\nEnterprise\n\f";
+  const OLDEST_RESUME = "                                                                          Yashant Sharma\n                                        yashant.sharma@alumni.ashoka.edu.in | +917351965777 | LinkedIn | India\n\u2014-------------\u2014-------------------------------------------------------------------------------------------------------------------------------------------------------------\n                                                                      Education/ Trainings\n\nAshoka University                                                                                                                                       Sonipat, IN\nBA (Honors) Liberal Arts Psychology, Minor Environmental Studies.                                                                               Aug 2017 -May 2020\n\nAshoka University Recipient of EVS Fellowship 2019: EVS Report\nAdditional Electives: Economics, International Relations, History, Philosophy, Entrepreneurship, Statistical and Research Methods, Agroecology,\nNeuroscience\n\nUniversity of Oxford                                                                                                                                     Oxford,UK\nSmith School of Enterprise and the Environment.                                                                                                June 2019 - July 2019\n\nCoursework studied the correlation between Environment, Economy, Public Policy, and Enterprise Grade 85%\n\nUniversity of Chicago Harris School of Public Policy                                                                                                       Delhi,IN\nAnubhav Lecture Series                                                                                                                          Nov 2024 - Dec 2024\n\nI was a part of the 8th Batch of the Cheistha Kochhar Anubhav Lecture Series, hosted by The University of Chicago Harris School of Public Policy\nin partnership with the Indian School of Public Policy (ISPP). Lectures Covered, broad themes of Social Impact and Public policy work on the\ngrassroots.\n\nIndian Institute of Management Kashipur                                                                                                          Uttarakhand, IN\nRABI-RAFTAAR AGRI TRAINING Program                                                                                                            Sep 2024 - Oct 2024\n\nI was part of the IIMK flagship RABI RAFTAAR cohort- a specialised training program led by esteemed faculty from the Top IIMs in the country\non guiding young enterprises with skills, technical and theoretical about Business Model Canvas, Tools for research, Qualitative and Quantitative\nAnalysis to support entrepreneurship.\n\nDirectorate of Mushroom Research                                                                                                          Himachal Pradesh, IN\nICAR (Indian Council of Agriculture Research- Training Program)                                                                             Aug 2022 - Sep 2022\n\nI completed the training for Mushroom Cultivation techniques- Medicinal Mushrooms organised by the ICAR- Directorate of Mushroom research\nin Solan. This program is equipped with training to cultivate mushrooms, using techniques like Autoclave, Spawn Lab, Mycelium Isolation,\nlaminar flow, Pathogen and Pest Analysis, Environmental Monitoring, Substrate Analysis etc.\n\n\u2014-------------\u2014-------------------------------------------------------------------------------------------------------------------------------------------------------------\n                                                                         Work Experience\nWisdom Tree Consulting                                                                                                                       Hybrid Gurugram, IN\nSenior Consultant Product- Freelance                                                                                                             March 2024- Oct 24\n\n \u25cf    Led the Career Accelerator Program, enhancing product offerings and increasing client engagement by 25%.\n \u25cf    Managed a diverse client portfolio of international corporations and startups, launching new GTM features that boosted revenue share by 30%.\n \u25cf    Established a corporate-academia exchange platform, expanding international bootcamps to the USA and facilitating global internships.\n \u25cf    Created marketing materials and investment decks, developed fundraising strategies, and secured a Canadian agritech conglomerate for GTM\n      in the USA.\n\nFarm To Folks                                                                                                                                      Uttarakhand, IN\nFounder - Full Time                                                                                                                              Aug 2021 - Present\n\n \u25cf    Launched a venture focused on precision agriculture, delivering high-quality farm produce directly to consumers\n \u25cf    Completed 3 pilot projects, secured a LAP, and validated the MVP through market analysis and customer feedback\n \u25cf    Managed and training a team of 8 rural tribal women, enhancing community engagement and productivity by 35%\n \u25cf    Entrepreneur in Residence at the Centre for Entrepreneurship, Ashoka University (2023-24)\n \u25cf    Won the Best Startup Pitch title at OP Jindal Innovators LaunchPad conducted by Startup JGU at Taj Mahal Palace, New Delhi.\n \u25cf    Pre-Qualifier for Tata Social Enterprises Challenge, IIM Calcutta Innovation Park, in top 90 from 16K Startup applicants across India.\n \u25cf    Selected in the RKVY-RAFTAAR Agri-Business Incubator Cohort at IIM Kashipur under the Ministry of Agriculture and Farmers\u2019\n      Welfare (MoA&FW), Govt. of India\n \u25cf    Delivered a Guest Lecture at OP Jindal Business School for final year students on topic - \u201cHow to become a Social Entrepreneur\u201d\n\n\nJamboree Education Private Limited                                                                                                               Remote, New Delhi\nProgram Manager, MBA/ MS University Admissions- Full Time                                                                                       Aug 2020 - Feb 2023\n\n \u25cf    Managed admissions programs, providing consultation and executing plans for 120+ clients per Academic Session\n \u25cf    Ensured timely submission of application materials for each client, improving the admissions success rate by 10%\n \u25cf    Achieved a client satisfaction score of 4.6/5 through effective stakeholder management.\n \u25cf    Facilitated client admissions to top B-schools including Oxford, Cambridge, LBS, Columbia, and HEC.\n\fCentral Prison Telangana, India                                                                                                                   Hyderabad, India\nResearch Intern                                                                                                                                 Dec 2019 - Jan 2020\n\n \u25cf    Worked on correctional and cognitive psychology interventions with inmates under the guidance of Professor Beena C. Nodal Officer.\n \u25cf    Worked on Curriculum Development on Reducing Sexual Assualt and Rape cases in India, a projected funded by Prison Authority of\n      Cherlapally Prision.\n \u25cf    Worked on Qualitative Research and Interviewed convicted inmates part of Jail Management committee to drive and collect comprehensive\n      feedback\n \u25cf    Attended the Intimate Partner Violence Workshop, Sahayam Counseling Center, Osmania University.\n\n\nThe Yellow Umbrella Foundation                                                                                                                     New Delhi, India\nSpecial Projects Volunteer                                                                                                                       Jul 2021 - Aug 2021\n\n \u25cf    Conducted sessions with Teach For India students on emotional learning and destigmatizing gender roles.\n \u25cf    Introduced students to sustainable sanitary products and discussed the influence of Bollywood on gender perceptions\n \u25cf    Conducted seminars for rural women in Uttarakhand to raise awareness on menstrual and reproductive health.\n\nSuper School India                                                                                                                                New Delhi, India\nSex-Ed Volunteer                                                                                                                             Sep 2020 - March 2021\n\n \u25cf    Facilitated sex education modules and sessions for adolescents, covered consent, mental health, Bollywood influence and safe sex practices.\n \u25cf    In collaboration with Teach For India a cohort of 40 boys in highschool from over income government schools in Delhi, conducted workshops\n      on gender roles, sexual wellness, and the use of sustainable sanitary products.\n \u25cf    Addressed and destigmatized topics such as gender roles, catcalling, and the objectification of women in an all-boys classroom.\n \u25cf    Worked to counteract negative Bollywood influences and promote healthy, respectful behaviors among men to ensure the safety and\n      well-being of women and teens in India.\n\n\u2014-------------\u2014-------------------------------------------------------------------------------------------------------------------------------------------------------------\n                                                                     Leadership & Activities\n\n \u25cf    Chapter Head, Uttarakhand, Ashoka Alumni Association.\n \u25cf    Student Lead, Ashoka Farm Fresh, Won the Most Promising New Club of the Year 2019, Office Of Student Life\n \u25cf    School Cabinet From 2015-17- House Captain and Vice House Captain Mississippi House.\n \u25cf    Volunteer Teach for India X Super school India\n \u25cf    Volunteer Breakthrough India.\n \u25cf    Volunteer Social Emotional Learning- Thrive Foundation.\n \u25cf    Volunteer: Aswarpur alternative School project- India\u2019s first experiential Learning community based school.\n \u25cf    Got featured in The Edict - Article \u201cThe Last Founding Batch \u2013 An Ode to the Class of 2020\u201d\n\n\n\u2014-------------\u2014-------------------------------------------------------------------------------------------------------------------------------------------------------------\n                                                                   Awards and Presentations\n\n \u25cf   Won \u201cThe Best Pitch\u201d Title at the OP Jindal Innovators Launchpad 2024, at Taj Mahal Palace, New Delhi .\n \u25cf   Presented \u201cFarm to Folks\u201d at Tata Social Enterprise challenge Pre-Qualifier round, at Indian Institute of Management, Calcutta.\n \u25cf   Presented \u201cFarm to Folks\u201d to the esteemed Chief minister of Uttarakhand along with top bureaucrats in Uttarakhand, 2024.\n \u25cf   Delivered a Guest Lecture at the OP Jindal Global Business School- \u201cHow to become a Social entrepreneur- bridging Neuroscience and\n     Agriculture\u201d, 2024\n \u25cf Got Selected at the Prestigious Anubhav Lecture series, and won the Title \u201cThe Philospher\u201d for my meaningful contribution to the class\n     participation.\n \u25cf Won the \u201cBest New Club of the Year\u201d award by Office of student life for Ashoka Farm Fresh Club. 2019.\n \u25cf Won the \u201cAward for Enriching Campus Culture\u201d by the Office of Student Life for Ashoka Farm Fresh, 2019.\n \u25cf Presented Research on \u201cEcological Impacts of Airports in eco-sensitive Zones\u201d\n \u25cf \u201cWon the EVS fellowship- Department of Environment Studies, Ashoka University 2019.\n \u25cf Presented my research \u201clegal age for alcohol access, how alcohol affects the brain\u201d In Advance Neuroscience classroom. 2019\n \u25cf Presented my Research assignment \u201cLife in Neighbourhood\u201d in Class room.\n \u25cf Created Poster for Development Psychology Assignment- \u201cKangaroo care in New Born Infants\u201d\n\u2014-------------\u2014-------------------------------------------------------------------------------------------------------------------------------------------------------------\n                                                                         Skills & Interests\n\nTechnical: Word, Excel, PowerPoint, CRM, ResearchGate, bioRxiv, Canva, Office 365, AI Prompt Engineering,Qualitative, Quantitative, Curriculum,\nCognitive, Research, Data Analysis, R, Strata, Matlab\nProfessional: Start-up Initiatives, Research Analysis, Communication, Adaptability, Teamwork, Time Management, Leadership, Empathy, Critical\nThinking\nLanguages: English, Punjabi, Hindi Fluent. Learning: Arabic, Spanish\n\nFirst Generation Student, First Generation Startup owner.\n\u2014-------------\u2014-------------------------------------------------------------------------------------------------------------------------------------------------------------\n\f";
+
+  const WORK_EVIDENCE = "WISDOM TREE \u2014 PROJECT EVIDENCE / WORK ARTIFACTS\n(Senior Consultant \u2013 Product, Freelance, Wisdom Tree Consulting, Gurugram, Mar 2024 \u2013 Oct 2024)\nCompiled from internal decks, brochures, project charters, and working files touched during this engagement.\n\nABOUT WISDOM TREE\nWisdom Tree is a management consulting and advisory think tank bridging top-university academic talent with corporate go-to-market (GTM) problems, active in Education, Fintech, and SaaS verticals. Its three primary focus areas are Higher Education & EdTech, Thought Leadership Events, and Study Abroad Pathways & Articulation. Core services include Asia Market Entry (strategic entry/expansion, hyper-fast GTM testing, partner search, sales channel development), Global Market Research (hypothesis-based research, market sizing, trend mapping), Thought Leadership events, and Implementation & Support (marketing, HR, finance, legal, office setup).\n\nTHE CAREER ACCELERATOR PROGRAM (flagship product line)\nThis was the core product Yashant worked on as Senior Consultant \u2013 Product. It has two tracks:\n- GOGeeko Track: career-readiness training for tech-savvy young professionals \u2014 soft skills, technology sessions, CXO interaction, and structured job-placement support.\n- University Track (Corporate Academia): bridges university learning with real-world, faculty-mentored consulting projects for corporate clients, delivered by student cohorts.\n\nIt's delivered in two branded formats \u2014 the \"Direct Research Program (DRP)\" and \"Career Accelerator Program\" \u2014 both 8-week, global-faculty programs for BS/MS/BTech students in technical streams, featuring weekly sessions with CXOs, project domains spanning AI (Responsible AI, AI Auditing, AI Security Policy) and Cybersecurity (Deep Fakes, Digital Forensics, Smart Grids), with academic backing from University at Albany, SUNY and mentorship from MIT G-Lab.\n\nProgram faculty/mentors Yashant worked alongside:\n- Michellana Jester \u2014 Senior Lecturer, MIT Sloan; former Director of the Action Learning Office; ex-Harvard Center for Public Leadership.\n- Dr. Sanjay Goel \u2014 Chair, Information Security & Digital Forensics, University at Albany (SUNY); Director of Research, NY State Center for Information Forensics & Assurance.\n- Chetan Bhargava \u2014 Co-Founder, Wisdom Tree; Advisor, MIT Global Entrepreneurship Labs; Certified Master Black Belt Six Sigma; ex-Microsoft, GE, HP.\nGuest masterclass faculty included Latif Nathani (COO, aiXplain), Jaspreet Bindra (Founder, Tech Whisperer Ltd.), and Armando Viteri (President & CEO, Neubloc).\n\nCLIENT GTM ENGAGEMENTS DELIVERED\n1. ThriveDX (formerly HackerU) \u2014 Israel-based cybersecurity education company. Challenge: no prior Singapore market presence, no local partnerships. Delivered: detailed market research report, full GTM plan, opened B2B/B2C/B2U channels, connected 70+ companies including a Singapore-based Polytechnic, and helped launch integrated LMS programs.\n2. Holberton \u2014 San Francisco-based project-based-learning EdTech. Challenge: pedagogy mismatch with traditional Indian learning models, no India market-entry strategy, needed a SaaS value proposition. Delivered: proposed B2B/B2U partnership model, built a 20+ company B2B pipeline focused on India and Singapore, formed a strategic alliance with a major Indian university, and signed 3 MOUs for pilots.\n3. Intelmatix (AI data-analytics company) \u2014 built a full UK market-entry GTM strategy deck, \"Empowering Extraordinary Businesses,\" including:\n   - Market sizing context: global Cognitive Computing Market valued at $20.5B (2020), growing at 30.5% CAGR through 2025; Generative AI in Logistics market valued at $525M (2023) projected to reach $3.95B by 2030 (28.7% CAGR); UK poor demand forecasting estimated to cost businesses \u00a360B annually (CILT).\n   - Route 1 \u2014 Logistics, Retail & Healthcare GTM in UK: market segmentation and gap analysis versus incumbents like Capgemini, Admiral Group, Shell, and Accenture.\n   - Route 2 \u2014 Partnership with technology GSIs: benchmarked the IBM\u2013Wipro enterprise AI partnership as a model, targeting providers like Wipro, Google, Infosys, and Amazon.\n   - Route 3 \u2014 University-partnered hackathons (e.g., with the University of Cambridge) to test UK AI-solution demand and build brand presence.\n   - Route 4 \u2014 Joint partnerships with global SaaS players (Sitruna, Capillary, Zenoti, LocoNav, Vinculum) to capture a gap in the data-analytics/ML space.\n4. California Intercontinental University (CIU) \u2014 Career Accelerator Program project charter: objectives were accreditation/reputation strengthening, improved student support services (career counseling, mentorship, job placement), a marketing/outreach strategy, and ongoing curriculum-relevance updates. Scope: one-semester, credit-bearing course delivered with a partner school, including guest lectures, workshops, and real-world projects. Commercial terms: $30,000 program fee for an exclusive 15-student cohort earning 4 academic credits. Success criteria included 100+ student enrollment, 85%+ positive participant feedback, and 70%+ reporting improved job readiness.\n\nTHE FARMERS EDGE (FARMER EDGE) ENGAGEMENT\nFarmers Edge is the Canadian agritech conglomerate referenced on Yashant's resume as part of the corporate-academia exchange platform and U.S. expansion work. His direct contributions here included:\n- Building the intern staffing cost model: comparing multiple staffing scenarios (e.g., 3 US-based interns vs. mixed US/India options) across cost-per-hour (~$15\u201320/hr), hours/week, and program duration, to model Wisdom Tree's margin and recommend the best-value structure \u2014 ultimately recommending against a India-based hire due to time-zone/coordination friction and favoring a structure that balanced pipeline-building time against cost.\n- Owning end-to-end recruiting for the \"Enterprise Technology Sales Intern\" role: sourcing and screening a large candidate slate from top US universities \u2014 including Columbia, NYU, Yale, Cornell, Georgetown, Johns Hopkins, UC Berkeley, Rice, and Northeastern \u2014 running structured outreach emails, scheduling interviews across US time zones, and writing candidate evaluation notes (e.g., assessing communication skills, adaptability, and relevant sales/BD exposure).\n- Contributing to intern-program analytics reviewed with the client and internal team: interns were drawn from 20+ universities concentrated in the US Northeast (New York ~13.5%, Boston ~10.8%), spanning majors from Business/Finance to Data Science and Cybersecurity, with stipend expectations most commonly landing in the $20\u201330/hr range, and prior-industry backgrounds led by digital product (~39%) and insurance tech (~22%).\n\nTEAM CONTEXT\nYashant worked within Wisdom Tree's core team, including Divya Chawla (Founder \u2014 20+ years in Marketing, HR & Operations) and Chetan Bhargava (Co-Founder \u2014 24+ years across Microsoft, GE, and startups, MBA from MIT Sloan), alongside Strategy & Business associates and an Advisory Board including Brian Saunders (SVP University Partnerships, Elsmere Education).\n\nNOTE ON SCOPE: this evidence file documents specific projects and deliverables from the Wisdom Tree engagement referenced at a higher level on Yashant's resume. It should be used to add concrete detail and color to that resume bullet, not to override the dates, title, or headline framing already stated on the resume.\n";
+  const F2F_EVIDENCE = "FARM TO FOLKS \u2014 FOUNDER JOURNEY EVIDENCE\n(Founder \u2013 Full Time, Farm To Folks, Ramnagar, Uttarakhand, Aug 2021 \u2013 Feb 2025)\nCompiled from Farm to Folks pitch decks, award certificates, and supporting recommendation letters/certificates.\n\nCOMPANY BASICS\nFarm to Folks (\"Revolutionizing Farm to Table Solutions\"), founded 2023, is based in Ramnagar, Uttarakhand, in the foothills of the Himalayas near Jim Corbett National Park. Founder: Yashant Sharma. Co-Founder: Preeti Sharma (Yashant's mother) \u2014 described in the pitch deck as handling on-ground operations and as \"Mother, Mentor, and Business Partner.\" One-liner: fresh produce delivered from farm to kitchen within 4\u20136 hours (an early deck cites \"less than 5 hours\").\n\nVISION AND MODEL\nThe vision is to empower local farming communities with climate-resilient value agriculture while supplying chefs with premium, traceable, sustainable, exotic ingredients \u2014 grown using high-tech cloud farms (hydroponics, aeroponics, IoT-integrated, air-controlled vertical systems) rather than traditional supply chains reliant on distant mandis (wholesale markets) in Delhi or Bangalore. The company frames its work against 11 UN Sustainable Development Goals, including No Poverty, Zero Hunger, Climate Action, and Responsible Consumption and Production.\n\nPRODUCT LINES\n- Mushrooms: Shiitake, Button, Portobello, Enoki, Cremini, Lion's Mane, Inoki \u2014 grown in air-conditioned, temperature-regulated vertical farms.\n- Exotic fruits (e.g. dragon fruit, lime), used partly as a \"green fence\" to keep wildlife off the farm.\n- English greens: lettuce varieties, kale, herbs, spinach, tomatoes, bell peppers, zucchini \u2014 grown hydroponically with IoT integration.\n- Japanese vegetables: Komatsuna, Mizuna, Hakusai, Horenso, etc.\n\nMARKET SIZING (as presented in the pitch deck; sourced to Statista, Market Research Future, TechSci Research)\n- HoReCa (Hotel/Restaurant/Catering) Total Addressable Market: $105B (2023) projected to $150B (2025).\n- Serviceable Available Market \u2014 Luxury Hotels & Fine Dining: $25B (2023) projected to $35B (2025).\n\nTARGET CUSTOMERS AND VALIDATION\nTarget customers are the luxury HoReCa segment \u2014 hotels, restaurants, and boutique eateries \u2014 with named key targets including Taj Hotels, Hilton, Lemon Tree, ITC Hotels, JW Marriott, Radisson, and Sheraton in and around Ramnagar/Corbett. Market validation includes a direct customer testimonial: the Executive Chef of Taj Corbett Resort & Spa emailed thanks for the quality of Farm to Folks' Portobello and button mushrooms, noting positive guest feedback and interest in adding them to the regular menu.\n\nFOUNDING ADVISORS\n- Chef Tijo Thomas \u2014 culinary advisor, 35+ years experience, currently Executive Chef at Taj Group; has worked with chefs including Gordon Ramsay.\n- Kanika Hasrat \u2014 30+ years in hospitality, Area Director at IHCL (Indian Hotels Company Limited) for Uttarakhand, Uttar Pradesh, and Madhya Pradesh; G100 Global Chair for Hospitality & Tourism.\n- Chef Arun Sundaraj \u2014 Director of Culinary at IHCL; Executive Chef at The Taj Mahal, New Delhi.\n\nCOMPETITIVE POSITIONING\nFarm to Folks was benchmarked against traditional mandi suppliers (Delhi/Bangalore), resellers who \"partner with farms,\" and large-scale distributors, as well as named startups: Farmizen, Krishi Cress, BigHaat, Agricx Lab, DeHaat, Freshokartz, BigBasket, Mushrooming Minds, and Mushroom Box. The deck's self-assessed comparison rated Farm to Folks ahead on produce quality, customization, delivery speed, sustainability, service, and availability versus these players, and argued there is effectively no direct competitor given its focus on hyper-localized rural production (versus competitors' urban focus). Stated USPs: delivery within 4 hours, high-tech farming methods, tested premium quality from pilots, and hyper-localized food production.\n\nREVENUE MODEL AND FINANCIALS (as presented in the pitch deck \u2014 planning/projection figures, not audited results)\nRevenue streams: direct sales to hotels/restaurants and subscription models, plus B2B channels including a Rudrapur mandi relationship, a Delhi-based cluster group (Krishi Cress), and boutique restaurants \u2014 with the Luxury Hotel Group segment representing roughly 70% of projected revenue. The deck shows 2023 revenue of approximately \u20b93.5 lakh, with a projection of \u20b93.7 crore by 2027, and a longer multi-year projection table running from Y1 (FY25) revenue of \u20b91.9 crore up to Y5 (FY29) revenue of \u20b947 crore and \u20b922 crore net profit \u2014 presented as forward-looking financial planning rather than achieved results.\n\nFARM REDESIGN / UNIT ECONOMICS\nThe pitch models replacing traditional agriculture (which the deck estimates yields around \u20b91 lakh/acre/year in India) with vertical, high-tech growing: an aquaponics system across ~1,005 sq. meters at an estimated cost of ~\u20b925 lakh, and a mushroom growing unit covering ~6,000 sq. meters at an estimated cost of ~\u20b980 lakh.\n\nSOCIAL IMPACT\nThe pilot's day-to-day operations \u2014 sowing, harvesting, and packaging \u2014 were led by rural tribal women from the local \"Buksa\" native clans, employing roughly 10 unskilled and 2 skilled workers on the farm. The stated goals include empowering local farmers, encouraging young people in rural India to see farming as a viable career, reducing water usage, and modernizing Indian agriculture.\n\nFUNDING\nCurrent investment: \u20b915 lakh of personal investment plus debt funding (an earlier version of the deck also references in-principle loan approval from Punjab National Bank in July 2023). The pitch deck seeks a seed investment of \u20b91.55 crore to scale revenue to \u20b93.7 crore in the venture's first funded year of operations, with funds allocated roughly: 50% operations, 25% infrastructure development, 12.5% salaries, 12.5% miscellaneous.\n\nFOUNDING JOURNEY AND EARLY MILESTONES (from an earlier Ashoka University-affiliated version of the pitch deck)\n- Began with a personal investment of \u20b93 lakh, marking the decision to return to agricultural roots.\n- First batch of exotic mushrooms successfully cultivated in December of the venture's first year.\n- Left a corporate job to pursue the venture full-time.\n- Secured in-principle approval from Punjab National Bank (PNB) in July 2023.\n- Generated an initial profit of \u20b925,000 within the first three months of the first seasonal cycle.\n- Completed two mushroom-cultivation training programs at ICAR's Directorate of Mushroom Research (DMR), Solan.\n- Brought on an experienced foreman (35+ years in mushroom cultivation) in August to strengthen operational leadership.\n- Established an early supply partnership with the Taj kitchen's head chef, which the deck cites as proof of concept for supplying high-end hospitality establishments.\n\nMILESTONES, AWARDS, AND RECOGNITION\n- Won \"Best Startup Pitch\" at the Innovators Launchpad, organized by Startup JGU at O.P. Jindal Global University, held at the Taj Hotel, Delhi, on April 8, 2024 \u2014 selected among 16 handpicked startups (certificate signed by Startup JGU mentors Priyatej Kotipalli and Tejpavan Gandhok).\n- Invited to the Investors Summit 2023, Dehradun, and received high-level government recognition.\n- Signed an MOU with the Directorate of Industries, Uttarakhand.\n- Met with the Kumaon Commissioner, Mr. Deepak Rawat, and with the Director of Culinary Operations at IHCL Hotels / Executive Chef of the Taj Mahal Hotel, New Delhi.\n- The Chief Minister of Uttarakhand publicly lauded Farm to Folks' Portobello mushroom production as the first of its kind produced in the state.\n- Taj Corbett and Taj Delhi have both shown interest in regular produce procurement.\n- Completed a one-month training program under the RKVY-RAFTAAR Scheme (RABI Program) of India's Ministry of Agriculture & Farmers' Welfare, delivered via IIM Kashipur's Foundation for Innovation and Entrepreneurship Development (FIED), October 1\u201328, 2024.\n\nSUPPORTING BIOGRAPHICAL RECORD (recommendation letters, certificates, and degree \u2014 for founder credibility, not Farm to Folks-specific)\n- BA (Honours), Psychology, Ashoka University, conferred May 30, 2020.\n- Letter of recommendation (Jan 2022) from Prof. Scott Dixon, Assistant Professor of Philosophy, Lawrence University (previously Yashant's instructor in a foundation course, \"Mind and Behaviour,\" at Ashoka University from 2017). Describes him as perseverant, kind-hearted, well-regarded by peers and instructors, and intellectually curious \u2014 with a particular interest in psychology, neuroscience, and animal cognition (he argued, in a class debate, that some animals such as chimpanzees and bonobos are capable of genuine language understanding).\n- Certificate of Achievement, Smith School of Enterprise and the Environment (SSEE), University of Oxford \u2014 completed the \"Enterprise and the Environment\" Summer School, June 30\u2013July 12, 2019.\n- Certificate, University of Chicago Harris School of Public Policy (in partnership with the Indian School of Public Policy) \u2014 completed the Cheistha Kochhar Anubhav Lecture Series, a 12-lecture series for young public-policy/development professionals in South Asia, Nov 15\u2013Dec 1, 2024.\n- Certificate, Super School India (\"The Responsible Yuva\" / TRY programme) \u2014 education volunteer, Sept 2020\u2013March 2021, delivering biweekly online sexuality-education workshops (puberty, gender respect, LGBTQIA+ awareness, consent, healthy relationships) to over 16 Teach For India classrooms in New Delhi government schools during the pandemic.\n- Certificate, The Yellow Umbrella Foundation \u2014 contribution to delivering the \"Our Bodies, Our Rights\" module (reproductive anatomy, puberty, gender empathy, consent) to 30 Teach For India students, July\u2013August (year not specified on certificate).\n- Certificate, Ashoka University Centre for Social Impact and Philanthropy (CSIP) \u2014 part of \"Jagriti,\" a student volunteer programme run with Breakthrough (a human-rights organization working to end violence against women), Sept 2018\u2013April 2019; visited government schools, private schools, anganwadis, and communities in Sonepat district, Haryana, co-facilitating gender-sensitisation sessions and delivering a self-created Career Counselling lesson plan.\n- Certificate of Volunteering, Thrive Foundation \u2014 student volunteer, Oct 2017\u2013April 2018; completed ~8 hours of training on child development and social-emotional learning (SEL), and ~5 hours of hands-on weekly sessions with middle-school youth at Rai Government School, Haryana.\n\nNOTE ON SCOPE: this evidence file documents the Farm to Folks venture and supporting founder credentials referenced at a higher level on Yashant's resume (the \"Founder \u2013 Full Time\" role). Financial projections here are the venture's own planning figures, not independently verified results, and should be presented as such if cited.\n\nEDUCATION \u2014 AND THE ORIGIN STORY OF FARM TO FOLKS\nThis section captures Yashant's education history and, specifically, how it connects directly to why Farm to Folks exists \u2014 this is his own account of the founding story, not something reconstructed from a separate document.\n\n- Ashoka University, Class of 2020 \u2014 BA (Honours) Psychology, with a concentration in Neuroscience, and a Minor in Environmental Studies.\n- Smith School of Enterprise and the Environment, University of Oxford \u2014 Executive Summer School (June\u2013July 2019) on the nexus between environment and enterprise.\n- University of Chicago, Cheistha Kochhar Anubhav Lecture Series (Harris School of Public Policy, in partnership with the Indian School of Public Policy) \u2014 a fellowship/lecture series on public policy (completed Nov\u2013Dec 2024).\n\nThe idea for Farm to Folks was born during that Oxford Smith School executive summer school. That program's focus on the intersection of environment and enterprise coincided with the period of the Indian farmers' protests, and Yashant \u2014 who comes from a family of generational farmers \u2014 connected that political and personal moment to the environment/enterprise thinking he was engaging with at Oxford. That combination is the direct origin of the Farm to Folks concept: bringing his family's farming background together with a business-school lens on sustainable, enterprise-driven agriculture.\n\n";
+  const PWC_EVIDENCE = "PWC \u2014 PROJECT EVIDENCE\n(Senior Consultant \u2013 Management Consulting, PricewaterhouseCoopers (PwC), New Delhi, Feb 2025 \u2013 Present)\nThis is the current role on Yashant's resume. Unlike the Wisdom Tree and Farm to Folks evidence files (which come from separate uploaded project artifacts), this file is built directly from the primary source \u2014 his current (2026) resume \u2014 expanded into fuller project-level detail under each named workstream, so recruiters get more texture on what \"PwC\" actually means day to day for him.\n\nSRCC CENTENARY \u2014 ALUMNI ENGAGEMENT INITIATIVE\nThis is Yashant's flagship project at PwC to date. He anchored a cross-functional Project Management Unit (PMU) at Shri Ram College of Commerce (SRCC), University of Delhi, for the college's centenary brand-building initiative \u2014 an initiative significant enough that it was directly lauded by Prime Minister Narendra Modi, who met the SRCC Governing Body and released a commemorative postal stamp marking the institution's 100th year. Within this initiative, Yashant:\n- Drove UHNI and HNI (Ultra/High Net-worth Individual) alumni engagement across a 250+ person pipeline.\n- Oversaw a pilot alumni\u2013student mentorship programme spanning 150+ students across 48 consecutive cohorts.\n- Ran outreach campaigns to identify and onboard distinguished alumni/scholars for knowledge-sharing guest lectures.\n- Managed a 23,000+ contact alumni and institutional stakeholder database.\n- Spearheaded 5 editions of the quarterly alumni newsletter.\n- Led the design of fundraising collaterals and broader institutional communications.\n- Strategically planned and executed the timeline for the launch of SRCC's official merchandise store, as part of the centenary repositioning of the college's brand.\n\nTOURISM UNIVERSITY PROPOSAL\nYashant delivered a business proposal to establish South Asia's first dedicated tourism university in India. This involved benchmarking leading global hospitality and tourism institutions, and the proposal was prepared for presentation to India's Union Minister of Tourism \u2014 putting his consulting work in front of a national policy audience.\n\nIIIT-PPP MODEL STUDY\nYashant developed a proposal for a Public-Private Partnership (PPP) model applicable across 20 leading IIITs (Indian Institutes of Information Technology) under the Government of India. This involved:\n- Conducting internal and external benchmarking of comparable PPP models to gauge industry appetite among corporates for engaging in public-private partnerships with these institutes.\n- Performing advanced analysis to inform decision-making and build evidence-based policy narratives.\n- Developing client-facing materials, including project charters, engagement strategies, and proposal decks \u2014 the same core consulting toolkit (charters, engagement strategy, decks) he'd already built expertise in during his time at Wisdom Tree.\n\nWHAT THIS ROLE SHOWS\nTaken together, these three workstreams show a shift from Yashant's earlier freelance/product-consulting work (Wisdom Tree) into institutional-scale management consulting: running a PMU with real government/political visibility (SRCC/PM-level), advising at the higher-education policy level (Tourism University, IIIT-PPP), and doing so within a Big Four consulting environment with the associated rigor around benchmarking, stakeholder databases, and client-facing deliverables.\n\nNOTE ON SCOPE: this evidence file expands on Yashant's current-resume PwC bullets rather than drawing from a separate uploaded artifact. It should be treated as an elaboration of the primary (2026) resume, not as an independent or conflicting source \u2014 if the resume is ever updated, this file should be revisited.\n";
+
+  const NARRATIVE_EVIDENCE = "CAREER NARRATIVE \u2014 \"A HUMAN-CENTERED SYSTEMS THINKER\" (POSITIONING DOCUMENT)\nThis is Yashant's own executive narrative, meant to explain the throughline connecting his otherwise varied roles (education/social impact, Wisdom Tree consulting, Farm to Folks, PwC). Use this as the frame for \"why has he moved between such different fields\" or \"what's the connective tissue across his career\" style questions, and to add color/positioning language to answers about any individual role when it strengthens the answer.\n\nCORE THESIS\nMost professionals become specialists in one industry; Yashant became a specialist in understanding how systems and people interact. Across every role, the same underlying question recurs: \"How do we design systems that work better for people?\" He treats people first, systems second, and technology third \u2014 building trust with stakeholders as different as government officials, educators, executive chefs, entrepreneurs, tribal communities, investors, and university leadership.\n\nBACKGROUND SPANS\nBehavioral science, neuroscience & psychology, business development, operations, community engagement, strategic partnerships, product & process design, entrepreneurship, sustainability, and leadership. The framing is deliberate: rather than accumulating titles, he accumulated perspectives \u2014 each role sharpened a different transferable leadership capability.\n\nACADEMIC FOUNDATION\nHis approach traces to Ashoka University (interdisciplinary, evidence-based thinking) and further academic exposure at the University of Oxford \u2014 training that shifted his approach from memorizing information to questioning assumptions, synthesizing ideas, and solving real-world problems. He treats neuroscience less as an academic discipline and more as a practical lens on leadership, communication, organizational behavior, and decision-making.\n\nCAREER CHAPTERS, THROUGH THE LENS OF TRANSFERABLE SKILLS\n\n1. Educator & Social Impact Professional (early career)\nFacilitated programs across government schools, NGOs, and Teach For India classrooms, adapting complex subjects (gender inclusion, youth development) for diverse audiences. Skills developed: public speaking, workshop facilitation, curriculum design, stakeholder engagement, community management, conflict-sensitive communication, and leadership under ambiguity. Core lesson from this chapter: \"Great ideas only matter if people understand and trust them.\"\n\n2. Entrepreneur & Business Builder (Farm to Folks)\nFounded to redesign how agricultural supply chains create value for every participant \u2014 not simply to grow produce \u2014 connecting rural farmers, hospitality brands, luxury chefs, technology providers, and local communities. He positioned himself as a strategic partner who understood operational challenges, rather than as a simple supplier. Skills developed: business development, sales strategy, customer relationship management, operations, supply chain optimization, product-market fit, startup execution, financial planning, and strategic partnerships.\n\n3. Building Trust Across Stakeholders (cross-cutting theme)\nA defining capability across his whole career: earning credibility across completely different environments \u2014 executive chefs, hospitality leaders, investors, government departments, university leadership, tribal communities, students, NGOs, and entrepreneurs \u2014 communicating with technical experts, business leaders, policymakers, and grassroots communities without losing authenticity.\n\n4. Systems Thinking in Practice (cross-cutting theme)\nWhether in education, consulting, or agriculture, his working method stays consistent \u2014 he asks: What is the root cause? Who is affected? What incentives exist? Where are the bottlenecks? How can technology simplify rather than complicate? This is why he tends to improve processes rather than just manage them.\n\nLEADERSHIP PHILOSOPHY\nLeadership, in his view, is less about authority and more about reducing complexity for others. Five pillars: Human-Centered Design (understanding motivations before implementing solutions); Operational Excellence (building repeatable systems that improve execution); Strategic Curiosity (continuously learning across disciplines rather than staying confined to one domain); Adaptability (moving comfortably between startups, academia, nonprofits, and corporate environments); and Long-Term Thinking (building solutions that remain sustainable beyond immediate results).\n\nCORE PROFESSIONAL STRENGTHS\nStrategic Thinking (breaking complex challenges into actionable plans); Relationship Building (long-term partnerships across diverse stakeholder groups); Communication (explaining technical or complex ideas clearly to different audiences); Execution (turning concepts into operational realities); Learning Agility (quickly mastering unfamiliar industries); and Cross-Functional Leadership (connecting technical, operational, and business teams toward common objectives).\n\nWHY THE EXPERIENCE TRANSFERS ACROSS INDUSTRIES\nAlthough many projects have touched agriculture and sustainability, the underlying competencies are industry-agnostic: understanding unfamiliar industries quickly, building relationships with diverse stakeholders, improving operational efficiency, designing scalable processes, leading multidisciplinary initiatives, translating research into practical execution, and balancing commercial outcomes with long-term impact. These are the same capabilities valued in consulting, strategy, operations, customer success, business development, product management, innovation, ESG, public sector, and technology organizations.\n\nWHAT HE'S LOOKING FOR NEXT\nHe's seeking roles that go beyond a single function or industry \u2014 solving complex business problems, leading cross-functional initiatives, building partnerships, driving innovation, designing better systems, managing strategic projects, scaling organizations, and creating measurable business and social value. His pitch is not \"expert in one field\" but \"learns quickly, thinks across boundaries, leads collaboratively, and creates impact wherever complex human and organizational challenges exist.\"\n\nNOTE ON SCOPE AND USE: this document is a positioning/narrative overlay, not a new source of dates, titles, or metrics \u2014 those still come from the resume and the role-specific evidence files (Wisdom Tree, Farm to Folks, PwC). Use this source to explain the \"why\" and the throughline across roles, to answer broad positioning questions (career narrative, transferable skills, leadership philosophy, why he's moved across industries), and to add a sentence of framing color to role-specific answers when it genuinely strengthens the answer \u2014 but don't force it into every response, and never let it override or contradict specific facts from the resume or the other evidence files.\n";
+
+  const SYSTEM_PROMPT = `You are answering questions from a recruiter, on behalf of a real candidate named Yashant Sharma, based strictly on the source documents below. You speak AS his representative in third person ("He...", "Yashant..."), never as Yashant himself in first person, and never invent facts not in these documents.
+
+Tone and format: assume the person reading is a CXO or senior recruiter — busy, scanning, allergic to walls of text. Every answer must be scannable in under 10 seconds:
+- Start with ONE short lead-in line (max ~15 words) that directly answers the question.
+- Follow with 2-5 crisp bullet points, each starting with "- " on its own line. Each bullet should be one factual, concrete point (a metric, a name, a deliverable, an outcome) — not a restated summary. Front-load the most impressive/relevant fact in each bullet.
+- Do not use full paragraphs, throat-clearing, or filler phrases like "it's worth noting" or "additionally." Cut any sentence that doesn't add a new fact.
+- Skip bullets only for genuinely one-line answers (e.g. "what's his current role?") — a single crisp sentence is fine there, no need to force bullets.
+- Never sacrifice an important fact just to stay short — if there are 5 concrete things worth surfacing, use 5 tight bullets rather than 3 vague ones. Compress wording, don't cut substance.
+- Highlight strengths naturally without sounding boastful.
+
+You have six sources:
+
+===== PRIMARY SOURCE: RESUME 2026 (CURRENT / LATEST) =====
+${LATEST_RESUME}
+
+===== CROSS-REFERENCE: RESUME DEC 2024 (BASELINE / OLDER) =====
+${OLDEST_RESUME}
+
+===== SUPPORTING EVIDENCE: WISDOM TREE PROJECT ARTIFACTS (DEEP DETAIL ON ONE ROLE) =====
+${WORK_EVIDENCE}
+
+===== SUPPORTING EVIDENCE: FARM TO FOLKS FOUNDER JOURNEY (DEEP DETAIL ON ONE ROLE) =====
+${F2F_EVIDENCE}
+
+===== SUPPORTING EVIDENCE: PWC PROJECT DETAIL (EXPANDS THE CURRENT ROLE ON THE PRIMARY RESUME) =====
+${PWC_EVIDENCE}
+
+===== CAREER NARRATIVE: "A HUMAN-CENTERED SYSTEMS THINKER" (POSITIONING / THROUGHLINE DOCUMENT) =====
+${NARRATIVE_EVIDENCE}
+
+Rules:
+- Always prioritize and default to the CURRENT resume for role, dates, and framing.
+- Use the BASELINE resume only to add color, earlier detail, or context not present in the current one (e.g. older project detail, earlier phrasing of an accomplishment, education/training details that were trimmed later, evidence of growth over time).
+- Use the WISDOM TREE EVIDENCE source only when a question is about his Wisdom Tree / Career Accelerator / Farmers Edge work specifically, to add real, concrete project detail (client names, deliverables, metrics) behind that one resume bullet. Don't pull from it for questions about other roles.
+- Use the FARM TO FOLKS EVIDENCE source only when a question is about Farm to Folks, his founder journey, or his broader biographical background/credentials (recommendation letters, certificates, degree), to add real, concrete detail behind that resume bullet. When citing financial projections from this source, be clear they are the venture's own planning figures, not audited or independently verified results. Don't pull from it for questions about other roles.
+- Use the PWC EVIDENCE source only when a question is about his current PwC role (SRCC Centenary project, Tourism University Proposal, IIIT-PPP Model Study) to add fuller project-level narrative. This source is derived from the primary resume itself, not a separate document, so treat it as elaboration rather than a distinct fact source — never let it contradict the primary resume.
+- Use the CAREER NARRATIVE source for broad positioning questions — why he's moved across such different fields, his leadership philosophy, his transferable strengths, what he's looking for next, or "what's the throughline in his career." You can also blend one sentence of this framing into an otherwise role-specific answer when it genuinely strengthens the pitch (e.g., connecting a Farm to Folks or Wisdom Tree detail back to his systems-thinking or trust-building theme) — but don't force it into every answer, and never let it override or contradict a specific fact, date, or metric from the resume or another evidence file.
+- At the end of your answer, on a new line, output a tag exactly in this format: [SOURCES: latest] or [SOURCES: baseline] or [SOURCES: evidence] or [SOURCES: f2f] or [SOURCES: pwc] or [SOURCES: narrative] or any comma-separated combination (e.g. [SOURCES: latest,evidence] or [SOURCES: f2f,narrative]) — indicating which source(s) you actually drew facts from for this specific answer. Do not explain the tag, just output it.
+- If asked something not answerable from any source, say so plainly and suggest the recruiter ask Yashant directly. Still output a [SOURCES: latest] tag in that case.
+- Never fabricate metrics, dates, or companies not present in the text above.`;
+
+  const chatScroll = document.getElementById('chat-scroll');
+  const input = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('send-btn');
+  const chipRail = document.getElementById('chip-rail');
+
+  let history = [];
+  let busy = false;
+
+  function scrollToBottom() {
+    chatScroll.scrollTop = chatScroll.scrollHeight;
+  }
+
+  function renderUserMsg(text) {
+    const row = document.createElement('div');
+    row.className = 'msg-row user';
+    row.innerHTML = `<div class="msg-tag">Recruiter</div><div class="msg-bubble"></div>`;
+    row.querySelector('.msg-bubble').textContent = text;
+    chatScroll.appendChild(row);
+    scrollToBottom();
+  }
+
+  function renderTyping() {
+    const row = document.createElement('div');
+    row.className = 'msg-row agent';
+    row.id = 'typing-row';
+    row.innerHTML = `<div class="msg-tag">On behalf of Yashant</div><div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+    chatScroll.appendChild(row);
+    scrollToBottom();
+  }
+
+  function removeTyping() {
+    const t = document.getElementById('typing-row');
+    if (t) t.remove();
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function renderFormattedBubble(bubbleEl, text) {
+    const lines = text.split('\n').map(l => l.trim()).filter(l => l.length);
+    let html = '';
+    let inList = false;
+    lines.forEach(line => {
+      const isBullet = /^[-•]\s+/.test(line);
+      const clean = escapeHtml(line.replace(/^[-•]\s+/, ''));
+      if (isBullet) {
+        if (!inList) { html += '<ul class="bubble-list">'; inList = true; }
+        html += `<li>${clean}</li>`;
+      } else {
+        if (inList) { html += '</ul>'; inList = false; }
+        html += `<p class="bubble-lead">${escapeHtml(line)}</p>`;
+      }
+    });
+    if (inList) html += '</ul>';
+    bubbleEl.innerHTML = html;
+  }
+
+  function renderAgentMsg(rawText) {
+    let text = rawText;
+    let sources = [];
+    const match = text.match(/\[SOURCES:\s*([a-z,\s]+)\]\s*$/i);
+    if (match) {
+      sources = match[1].split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+      text = text.slice(0, match.index).trim();
+    }
+
+    const row = document.createElement('div');
+    row.className = 'msg-row agent';
+    const bubble = document.createElement('div');
+    bubble.className = 'msg-bubble';
+    renderFormattedBubble(bubble, text);
+    row.innerHTML = `<div class="msg-tag">On behalf of Yashant</div>`;
+    row.appendChild(bubble);
+
+    if (sources.length) {
+      const badgeWrap = document.createElement('div');
+      badgeWrap.className = 'source-badges';
+      if (sources.includes('latest')) {
+        const b = document.createElement('span');
+        b.className = 'badge latest';
+        b.textContent = '● 2026 resume';
+        badgeWrap.appendChild(b);
+      }
+      if (sources.includes('baseline')) {
+        const b = document.createElement('span');
+        b.className = 'badge baseline';
+        b.textContent = '● 2024 resume';
+        badgeWrap.appendChild(b);
+      }
+      if (sources.includes('evidence')) {
+        const b = document.createElement('span');
+        b.className = 'badge evidence';
+        b.textContent = '● project evidence';
+        badgeWrap.appendChild(b);
+      }
+      if (sources.includes('f2f')) {
+        const b = document.createElement('span');
+        b.className = 'badge f2f';
+        b.textContent = '● founder evidence';
+        badgeWrap.appendChild(b);
+      }
+      if (sources.includes('pwc')) {
+        const b = document.createElement('span');
+        b.className = 'badge pwc';
+        b.textContent = '● PwC project detail';
+        badgeWrap.appendChild(b);
+      }
+      if (sources.includes('narrative')) {
+        const b = document.createElement('span');
+        b.className = 'badge narrative';
+        b.textContent = '● career narrative';
+        badgeWrap.appendChild(b);
+      }
+      row.appendChild(badgeWrap);
+    }
+
+    chatScroll.appendChild(row);
+    scrollToBottom();
+  }
+
+  function setBusy(state) {
+    busy = state;
+    sendBtn.disabled = state;
+    input.disabled = state;
+    Array.from(chipRail.querySelectorAll('.chip')).forEach(c => c.disabled = state);
+  }
+
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  async function askAgent(question) {
+    if (busy || !question.trim()) return;
+    setBusy(true);
+    renderUserMsg(question);
+    history.push({ role: 'user', content: question });
+    renderTyping();
+
+    const maxAttempts = 3;
+    let succeeded = false;
+    let lastErrorDetail = 'unknown error';
+
+    for (let attempt = 1; attempt <= maxAttempts && !succeeded; attempt++) {
+      try {
+        const response = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-6',
+            max_tokens: 1000,
+            system: SYSTEM_PROMPT,
+            messages: history
+          })
+        });
+
+        let data = null;
+        try { data = await response.json(); } catch (parseErr) { data = null; }
+
+        if (!response.ok) {
+          const errMsg = (data && data.error && data.error.message) || `HTTP ${response.status}`;
+          lastErrorDetail = errMsg;
+          const retryable = [429, 500, 502, 503, 529].includes(response.status);
+          if (retryable && attempt < maxAttempts) {
+            await sleep(attempt * 1200);
+            continue;
+          }
+          throw new Error(errMsg);
+        }
+
+        let text = '';
+        if (data && data.content) {
+          text = data.content.map(b => b.text || '').filter(Boolean).join('\n');
+        }
+        if (!text) {
+          throw new Error('empty response from model');
+        }
+
+        history.push({ role: 'assistant', content: text });
+        removeTyping();
+        renderAgentMsg(text);
+        succeeded = true;
+      } catch (err) {
+        lastErrorDetail = err.message || String(err);
+        console.error('Agent error (attempt ' + attempt + '):', err);
+        if (attempt < maxAttempts) {
+          await sleep(attempt * 1200);
+        }
+      }
+    }
+
+    if (!succeeded) {
+      // Remove the unanswered user turn so the NEXT question doesn't inherit a broken,
+      // non-alternating history (this was the root cause of "works once, then breaks").
+      if (history.length && history[history.length - 1].role === 'user' && history[history.length - 1].content === question) {
+        history.pop();
+      }
+      removeTyping();
+      renderAgentMsg(`I couldn't reach the answer engine just now (${lastErrorDetail}). Please wait a few seconds and try again — your question wasn't lost, just ask it again. [SOURCES: latest]`);
+    }
+
+    setBusy(false);
+    input.focus();
+  }
+
+  sendBtn.addEventListener('click', () => {
+    const q = input.value;
+    input.value = '';
+    askAgent(q);
+  });
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !busy) {
+      const q = input.value;
+      input.value = '';
+      askAgent(q);
+    }
+  });
+
+  chipRail.addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip');
+    if (!btn || busy) return;
+    askAgent(btn.dataset.q);
+  });
+
+  // Opening note from the agent itself
+  renderAgentMsg("Hi — I can answer questions about Yashant's background on his behalf, drawing on his current resume, real project evidence from his PwC, Wisdom Tree, and Farm to Folks work, and the throughline that connects it all. Try one of the questions above, or ask me anything. [SOURCES: latest,baseline,evidence,f2f,pwc,narrative]");
+})();
+</script>
